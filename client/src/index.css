@@ -1,0 +1,308 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: hsl(0 0% 100%);
+  --foreground: hsl(215 25% 27%);
+  --card: hsl(0 0% 100%);
+  --card-foreground: hsl(215 25% 27%);
+  --popover: hsl(0 0% 100%);
+  --popover-foreground: hsl(215 25% 27%);
+  --primary: hsl(215 75% 35%);
+  --primary-foreground: hsl(0 0% 98%);
+  --secondary: hsl(220 14% 96%);
+  --secondary-foreground: hsl(215 25% 27%);
+  --muted: hsl(220 14% 96%);
+  --muted-foreground: hsl(215 16% 47%);
+  --accent: hsl(220 90% 63%);
+  --accent-foreground: hsl(0 0% 98%);
+  --destructive: hsl(0 84% 60%);
+  --destructive-foreground: hsl(0 0% 98%);
+  --border: hsl(220 13% 91%);
+  --input: hsl(220 13% 91%);
+  --ring: hsl(220 90% 63%);
+  --radius: 0.75rem;
+  
+  /* Nymcard specific colors */
+  --nymcard-navy: hsl(215 75% 35%);
+  --nymcard-blue: hsl(220 90% 63%);
+  --nymcard-light-blue: hsl(212 100% 95%);
+  --nymcard-gray: hsl(215 16% 47%);
+  --nymcard-light-gray: hsl(220 14% 96%);
+  
+  /* Pacific theme colors */
+  --pacific-ocean: hsl(205 100% 35%);
+  --pacific-teal: hsl(180 100% 35%);
+  --pacific-coral: hsl(16 100% 66%);
+  
+  --font-sans: 'Inter', sans-serif;
+}
+
+.dark {
+  --background: hsl(215 28% 8%);
+  --foreground: hsl(210 40% 98%);
+  --card: hsl(215 28% 11%);
+  --card-foreground: hsl(210 40% 98%);
+  --popover: hsl(215 28% 11%);
+  --popover-foreground: hsl(210 40% 98%);
+  --primary: hsl(220 90% 63%);
+  --primary-foreground: hsl(215 28% 8%);
+  --secondary: hsl(215 28% 15%);
+  --secondary-foreground: hsl(210 40% 98%);
+  --muted: hsl(215 28% 15%);
+  --muted-foreground: hsl(215 20% 65%);
+  --accent: hsl(220 90% 70%);
+  --accent-foreground: hsl(215 28% 8%);
+  --destructive: hsl(0 62% 30%);
+  --destructive-foreground: hsl(0 85% 97%);
+  --border: hsl(215 28% 18%);
+  --input: hsl(215 28% 18%);
+  --ring: hsl(220 90% 70%);
+  
+  /* Dark mode Nymcard colors */
+  --nymcard-navy: hsl(220 90% 63%);
+  --nymcard-blue: hsl(220 90% 70%);
+  --nymcard-light-blue: hsl(215 28% 15%);
+  --nymcard-gray: hsl(215 20% 65%);
+  --nymcard-light-gray: hsl(215 28% 15%);
+  
+  /* Dark Pacific colors */
+  --pacific-ocean: hsl(205 100% 50%);
+  --pacific-teal: hsl(180 100% 50%);
+  --pacific-coral: hsl(16 100% 70%);
+}
+
+@layer base {
+  * {
+    @apply border-border transition-colors duration-300;
+  }
+  
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+  
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-semibold tracking-tight;
+  }
+}
+
+@layer components {
+  .nymcard-gradient {
+    background: linear-gradient(135deg, var(--nymcard-navy) 0%, var(--nymcard-blue) 100%);
+  }
+  
+  .pacific-gradient {
+    background: linear-gradient(135deg, var(--pacific-ocean) 0%, var(--pacific-teal) 50%, var(--pacific-coral) 100%);
+  }
+  
+  .globe-container {
+    perspective: 1000px;
+  }
+  
+  .globe-sphere {
+    transform-style: preserve-3d;
+    animation: rotate 20s linear infinite;
+  }
+  
+  .float-animation {
+    animation: float 6s ease-in-out infinite;
+  }
+  
+  .slide-in-up {
+    animation: slideInUp 0.6s ease-out;
+  }
+  
+  .fade-in {
+    animation: fadeIn 0.8s ease-out;
+  }
+}
+
+@keyframes rotate {
+  from { transform: rotateY(0deg) rotateX(-10deg); }
+  to { transform: rotateY(360deg) rotateX(-10deg); }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes slideInUp {
+  from { 
+    opacity: 0; 
+    transform: translateY(30px); 
+  }
+  to { 
+    opacity: 1; 
+    transform: translateY(0); 
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.pulse-animation {
+  animation: pulse 2s infinite;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-muted;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-muted-foreground rounded-full;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  @apply bg-accent;
+}
+
+/* Loading states */
+.skeleton {
+  @apply animate-pulse bg-muted rounded;
+}
+
+/* Button hover effects */
+.btn-nymcard {
+  @apply bg-primary text-primary-foreground font-semibold px-6 py-3 rounded-lg transition-all duration-300 transform hover:scale-105 hover:shadow-lg;
+}
+
+.btn-nymcard:hover {
+  background-color: hsl(var(--primary) / 0.9);
+}
+
+.btn-nymcard-outline {
+  @apply border-2 border-primary text-primary hover:bg-primary hover:text-primary-foreground font-semibold px-6 py-3 rounded-lg transition-all duration-300;
+}
+
+/* Pacific-specific styling */
+.pacific-card {
+  @apply backdrop-blur-sm border rounded-xl shadow-lg hover:shadow-xl transition-all duration-300;
+  background-color: hsl(var(--card) / 0.8);
+  border-color: hsl(var(--border) / 0.5);
+}
+
+.pacific-text-gradient {
+  background: linear-gradient(135deg, var(--pacific-ocean), var(--pacific-teal));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Globe-specific styles */
+.globe-dot {
+  @apply absolute w-1 h-1 bg-accent rounded-full;
+  animation: pulse 2s infinite;
+}
+
+.globe-connection {
+  @apply absolute opacity-60;
+  stroke: var(--accent);
+  stroke-width: 1;
+  animation: fadeIn 3s ease-in-out infinite;
+}
+
+/* Responsive typography */
+.text-responsive-4xl {
+  @apply text-2xl sm:text-3xl lg:text-4xl xl:text-5xl;
+}
+
+.text-responsive-3xl {
+  @apply text-xl sm:text-2xl lg:text-3xl xl:text-4xl;
+}
+
+.text-responsive-2xl {
+  @apply text-lg sm:text-xl lg:text-2xl xl:text-3xl;
+}
+
+/* Currency selector styles */
+.currency-option {
+  @apply flex items-center justify-between p-3 hover:bg-muted rounded-lg cursor-pointer transition-colors;
+}
+
+.currency-flag {
+  @apply w-6 h-4 rounded-sm object-cover mr-3;
+}
+
+/* Partnership carousel */
+.partner-slide {
+  @apply flex-shrink-0 w-48 h-24 bg-card border border-border rounded-lg flex items-center justify-center;
+}
+
+/* Form styling */
+.form-floating {
+  position: relative;
+}
+
+.form-floating input {
+  placeholder-color: transparent;
+}
+
+.form-floating input:placeholder-shown + label {
+  top: 0.5rem;
+  font-size: 1rem;
+  color: hsl(var(--muted-foreground));
+}
+
+.form-floating input:focus + label,
+.form-floating input:not(:placeholder-shown) + label {
+  top: -0.625rem;
+  font-size: 0.875rem;
+  color: hsl(var(--accent));
+}
+
+.form-floating label {
+  position: absolute;
+  left: 0.75rem;
+  top: -0.625rem;
+  background-color: hsl(var(--background));
+  padding: 0 0.25rem;
+  font-size: 0.875rem;
+  color: hsl(var(--muted-foreground));
+  transition: all 0.2s;
+  pointer-events: none;
+}
+
+/* Enhanced dark mode theming */
+.dark .pacific-card {
+  background-color: hsl(var(--card) / 0.95);
+  border-color: hsl(var(--border) / 0.7);
+}
+
+.dark .pacific-card:hover {
+  border-color: hsl(var(--accent) / 0.5);
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 10px 10px -5px rgba(0, 0, 0, 0.1);
+}
+
+.dark .btn-nymcard {
+  box-shadow: 0 4px 14px 0 hsl(var(--primary) / 0.3);
+}
+
+.dark .btn-nymcard:hover {
+  box-shadow: 0 6px 20px 0 hsl(var(--accent) / 0.4);
+}
+
+/* Globe dark mode support */
+.dark .globe-container {
+  filter: brightness(1.1) contrast(1.1);
+}
+
+/* Smooth theme transitions */
+* {
+  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+}
