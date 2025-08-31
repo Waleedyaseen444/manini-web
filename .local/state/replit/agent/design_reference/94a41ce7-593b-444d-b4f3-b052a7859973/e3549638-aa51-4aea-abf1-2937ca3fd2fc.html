@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DataFlow - Developer Dashboard Builder</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                borderRadius: {
+                    lg: "var(--radius)",
+                    md: "calc(var(--radius) - 2px)",
+                    sm: "calc(var(--radius) - 4px)",
+                },
+                colors: {
+                    background: "var(--background)",
+                    foreground: "var(--foreground)",
+                    card: {
+                        DEFAULT: "var(--card)",
+                        foreground: "var(--card-foreground)",
+                    },
+                    popover: {
+                        DEFAULT: "var(--popover)",
+                        foreground: "var(--popover-foreground)",
+                    },
+                    primary: {
+                        DEFAULT: "var(--primary)",
+                        foreground: "var(--primary-foreground)",
+                    },
+                    secondary: {
+                        DEFAULT: "var(--secondary)",
+                        foreground: "var(--secondary-foreground)",
+                    },
+                    muted: {
+                        DEFAULT: "var(--muted)",
+                        foreground: "var(--muted-foreground)",
+                    },
+                    accent: {
+                        DEFAULT: "var(--accent)",
+                        foreground: "var(--accent-foreground)",
+                    },
+                    destructive: {
+                        DEFAULT: "var(--destructive)",
+                        foreground: "var(--destructive-foreground)",
+                    },
+                    border: "var(--border)",
+                    input: "var(--input)",
+                    ring: "var(--ring)",
+                    chart: {
+                        "1": "var(--chart-1)",
+                        "2": "var(--chart-2)",
+                        "3": "var(--chart-3)",
+                        "4": "var(--chart-4)",
+                        "5": "var(--chart-5)",
+                    }
+                },
+                fontFamily: {
+                    sans: ["var(--font-sans)"],
+                }
+            },
+        }
+    };
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --background: hsl(222 84% 5%);
+            --foreground: hsl(210 40% 98%);
+            --card: hsl(222 84% 5%);
+            --card-foreground: hsl(210 40% 98%);
+            --popover: hsl(222 84% 5%);
+            --popover-foreground: hsl(210 40% 98%);
+            --primary: hsl(217 91% 60%);
+            --primary-foreground: hsl(222 84% 5%);
+            --secondary: hsl(217 32% 17%);
+            --secondary-foreground: hsl(210 40% 98%);
+            --muted: hsl(217 32% 17%);
+            --muted-foreground: hsl(215 20% 65%);
+            --accent: hsl(217 32% 17%);
+            --accent-foreground: hsl(210 40% 98%);
+            --destructive: hsl(0 63% 31%);
+            --destructive-foreground: hsl(210 40% 98%);
+            --border: hsl(217 32% 17%);
+            --input: hsl(217 32% 17%);
+            --ring: hsl(224 71% 4%);
+            --chart-1: hsl(220 70% 50%);
+            --chart-2: hsl(160 60% 45%);
+            --chart-3: hsl(30 80% 55%);
+            --chart-4: hsl(280 65% 60%);
+            --chart-5: hsl(340 75% 55%);
+            --radius: 8px;
+            --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+        }
+
+        * {
+            border-color: hsl(var(--border));
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: hsl(var(--background));
+            color: hsl(var(--foreground));
+        }
+
+        .drag-target {
+            transition: all 0.2s ease;
+        }
+
+        .drag-target:hover {
+            background-color: hsl(var(--accent));
+            border-color: hsl(var(--primary));
+        }
+
+        .chart-placeholder {
+            background: linear-gradient(135deg, hsl(var(--chart-1)) 0%, hsl(var(--chart-2)) 100%);
+            opacity: 0.1;
+        }
+
+        .glass-effect {
+            backdrop-filter: blur(8px);
+            background-color: hsl(var(--background) / 0.8);
+        }
+    </style>
+</head>
+<body class="bg-background text-foreground">
+    <!-- @COMPONENT: MainLayout -->
+    <div class="flex h-screen overflow-hidden">
+        <!-- @COMPONENT: Sidebar -->
+        <aside class="w-16 lg:w-64 bg-card border-r border-border flex flex-col">
+            <!-- Logo & Navigation -->
+            <div class="p-4 border-b border-border">
+                <div class="flex items-center space-x-3">
+                    <div class="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
+                        <i class="fas fa-chart-line text-primary-foreground text-sm"></i>
+                    </div>
+                    <h1 class="hidden lg:block text-lg font-semibold">DataFlow</h1>
+                </div>
+            </div>
+
+            <!-- Main Navigation -->
+            <nav class="flex-1 p-2">
+                <ul class="space-y-1">
+                    <li>
+                        <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-md bg-primary text-primary-foreground" data-event="click:navigateToDashboards">
+                            <i class="fas fa-th-large w-5"></i>
+                            <span class="hidden lg:block">Dashboards</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-md text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors" data-event="click:navigateToDataSources">
+                            <i class="fas fa-database w-5"></i>
+                            <span class="hidden lg:block">Data Sources</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-md text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors" data-event="click:navigateToReports">
+                            <i class="fas fa-file-alt w-5"></i>
+                            <span class="hidden lg:block">Reports</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-md text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors" data-event="click:navigateToSettings">
+                            <i class="fas fa-cog w-5"></i>
+                            <span class="hidden lg:block">Settings</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+
+            <!-- User Profile -->
+            <div class="p-2 border-t border-border">
+                <div class="flex items-center space-x-3 px-3 py-2 rounded-md hover:bg-accent cursor-pointer" data-event="click:openUserMenu">
+                    <div class="w-8 h-8 bg-secondary rounded-full flex items-center justify-center">
+                        <span class="text-sm font-medium" data-bind="user.initials" data-mock="true">JD</span>
+                    </div>
+                    <div class="hidden lg:block">
+                        <p class="text-sm font-medium" data-bind="user.name" data-mock="true">John Dev</p>
+                        <p class="text-xs text-muted-foreground" data-bind="user.email" data-mock="true">john@dev.com</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+        <!-- @END_COMPONENT: Sidebar -->
+
+        <!-- Main Content Area -->
+        <main class="flex-1 flex overflow-hidden">
+            <!-- @COMPONENT: DashboardBuilder -->
+            <div class="flex-1 flex flex-col">
+                <!-- Header -->
+                <header class="h-14 bg-card border-b border-border flex items-center justify-between px-6">
+                    <div class="flex items-center space-x-4">
+                        <h2 class="text-lg font-semibold" data-bind="dashboard.title" data-mock="true">Sales Analytics Dashboard</h2>
+                        <span class="text-xs bg-accent text-accent-foreground px-2 py-1 rounded-md" data-bind="dashboard.status" data-mock="true">Draft</span>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <button class="px-3 py-1.5 text-sm bg-secondary text-secondary-foreground rounded-md hover:bg-secondary/80 transition-colors" data-event="click:previewDashboard">
+                            <i class="fas fa-eye mr-2"></i>Preview
+                        </button>
+                        <button class="px-3 py-1.5 text-sm bg-primary text-primary-foreground rounded-md hover:bg-primary/90 transition-colors" data-event="click:publishDashboard">
+                            <i class="fas fa-share-alt mr-2"></i>Publish
+                        </button>
+                        <div class="relative">
+                            <button class="p-2 hover:bg-accent rounded-md transition-colors" data-event="click:openExportMenu">
+                                <i class="fas fa-download"></i>
+                            </button>
+                        </div>
+                    </div>
+                </header>
+
+                <!-- Dashboard Canvas -->
+                <div class="flex-1 p-6 overflow-auto bg-muted/20">
+                    <!-- @STATE: draggedComponent:string = null -->
+                    <!-- @FUNCTIONALITY: This area should support drag-and-drop of chart components -->
+                    <div class="max-w-7xl mx-auto">
+                        <div class="grid grid-cols-12 gap-4 min-h-full" data-implementation="Implement drag-and-drop grid system">
+                            
+                            <!-- Revenue Chart -->
+                            <!-- @COMPONENT: ChartWidget [type: line, title: Monthly Revenue, span: 8] -->
+                            <div class="col-span-12 lg:col-span-8 bg-card border border-border rounded-lg p-6 drag-target">
+                                <div class="flex items-center justify-between mb-4">
+                                    <h3 class="text-lg font-semibold" data-bind="widget.title" data-mock="true">Monthly Revenue</h3>
+                                    <div class="flex items-center space-x-2">
+                                        <button class="p-1.5 hover:bg-accent rounded transition-colors" data-event="click:editWidget">
+                                            <i class="fas fa-edit text-sm"></i>
+                                        </button>
+                                        <button class="p-1.5 hover:bg-accent rounded transition-colors" data-event="click:deleteWidget">
+                                            <i class="fas fa-trash text-sm"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="h-64 bg-muted/50 rounded-lg flex items-center justify-center chart-placeholder relative">
+                                    <!-- @FUNCTIONALITY: Integrate Chart.js or D3.js for line chart visualization -->
+                                    <canvas data-chart-type="line" data-chart-data="monthlyRevenue" class="absolute inset-0 w-full h-full"></canvas>
+                                    <div class="text-muted-foreground text-sm">Line Chart - Monthly Revenue Trends</div>
+                                </div>
+                            </div>
+                            <!-- @END_COMPONENT: ChartWidget -->
+
+                            <!-- KPI Cards -->
+                            <!-- @COMPONENT: KPIWidget [title: Total Users, value: 12,847] -->
+                            <div class="col-span-6 lg:col-span-2 bg-card border border-border rounded-lg p-4 drag-target">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h4 class="text-sm font-medium text-muted-foreground" data-bind="kpi.title" data-mock="true">Total Users</h4>
+                                    <i class="fas fa-users text-chart-1"></i>
+                                </div>
+                                <div class="text-2xl font-bold" data-bind="kpi.value" data-mock="true">12,847</div>
+                                <div class="text-xs text-chart-2 mt-1">
+                                    <i class="fas fa-arrow-up mr-1"></i>
+                                    <span data-bind="kpi.change" data-mock="true">+12.5%</span>
+                                </div>
+                            </div>
+                            <!-- @END_COMPONENT: KPIWidget -->
+
+                            <!-- @COMPONENT: KPIWidget [title: Conversion Rate, value: 3.4%] -->
+                            <div class="col-span-6 lg:col-span-2 bg-card border border-border rounded-lg p-4 drag-target">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h4 class="text-sm font-medium text-muted-foreground" data-bind="kpi.title" data-mock="true">Conversion Rate</h4>
+                                    <i class="fas fa-percentage text-chart-3"></i>
+                                </div>
+                                <div class="text-2xl font-bold" data-bind="kpi.value" data-mock="true">3.4%</div>
+                                <div class="text-xs text-destructive mt-1">
+                                    <i class="fas fa-arrow-down mr-1"></i>
+                                    <span data-bind="kpi.change" data-mock="true">-0.8%</span>
+                                </div>
+                            </div>
+                            <!-- @END_COMPONENT: KPIWidget -->
+
+                            <!-- Data Table -->
+                            <!-- @COMPONENT: TableWidget [title: Top Products, rows: 5] -->
+                            <div class="col-span-12 lg:col-span-6 bg-card border border-border rounded-lg p-6 drag-target">
+                                <div class="flex items-center justify-between mb-4">
+                                    <h3 class="text-lg font-semibold" data-bind="table.title" data-mock="true">Top Products</h3>
+                                    <button class="text-sm text-primary hover:underline" data-event="click:viewAllProducts">View All</button>
+                                </div>
+                                <div class="overflow-x-auto">
+                                    <table class="w-full" data-implementation="Connect to real data source">
+                                        <thead>
+                                            <tr class="border-b border-border">
+                                                <th class="text-left py-2 text-sm font-medium text-muted-foreground">Product</th>
+                                                <th class="text-right py-2 text-sm font-medium text-muted-foreground">Sales</th>
+                                                <th class="text-right py-2 text-sm font-medium text-muted-foreground">Revenue</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <!-- @MAP: topProducts.map(product => ( -->
+                                            <tr class="border-b border-border/50" data-mock="true">
+                                                <td class="py-3 text-sm">
+                                                    <div class="font-medium">Premium Dashboard</div>
+                                                    <div class="text-muted-foreground text-xs">SKU: PD-001</div>
+                                                </td>
+                                                <td class="text-right py-3 text-sm">1,247</td>
+                                                <td class="text-right py-3 text-sm font-medium">$24,940</td>
+                                            </tr>
+                                            <tr class="border-b border-border/50" data-mock="true">
+                                                <td class="py-3 text-sm">
+                                                    <div class="font-medium">Analytics Pro</div>
+                                                    <div class="text-muted-foreground text-xs">SKU: AP-002</div>
+                                                </td>
+                                                <td class="text-right py-3 text-sm">892</td>
+                                                <td class="text-right py-3 text-sm font-medium">$17,840</td>
+                                            </tr>
+                                            <tr class="border-b border-border/50" data-mock="true">
+                                                <td class="py-3 text-sm">
+                                                    <div class="font-medium">Data Starter</div>
+                                                    <div class="text-muted-foreground text-xs">SKU: DS-003</div>
+                                                </td>
+                                                <td class="text-right py-3 text-sm">634</td>
+                                                <td class="text-right py-3 text-sm font-medium">$6,340</td>
+                                            </tr>
+                                            <!-- @END_MAP )) -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <!-- @END_COMPONENT: TableWidget -->
+
+                            <!-- Pie Chart -->
+                            <!-- @COMPONENT: ChartWidget [type: doughnut, title: Traffic Sources, span: 6] -->
+                            <div class="col-span-12 lg:col-span-6 bg-card border border-border rounded-lg p-6 drag-target">
+                                <div class="flex items-center justify-between mb-4">
+                                    <h3 class="text-lg font-semibold" data-bind="widget.title" data-mock="true">Traffic Sources</h3>
+                                    <div class="flex items-center space-x-2">
+                                        <button class="p-1.5 hover:bg-accent rounded transition-colors" data-event="click:editWidget">
+                                            <i class="fas fa-edit text-sm"></i>
+                                        </button>
+                                        <button class="p-1.5 hover:bg-accent rounded transition-colors" data-event="click:deleteWidget">
+                                            <i class="fas fa-trash text-sm"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="h-48 bg-muted/50 rounded-lg flex items-center justify-center chart-placeholder relative">
+                                    <!-- @FUNCTIONALITY: Integrate Chart.js for doughnut chart -->
+                                    <canvas data-chart-type="doughnut" data-chart-data="trafficSources" class="absolute inset-0 w-full h-full"></canvas>
+                                    <div class="text-muted-foreground text-sm">Doughnut Chart - Traffic Distribution</div>
+                                </div>
+                                <div class="mt-4 space-y-2">
+                                    <!-- @MAP: trafficSources.map(source => ( -->
+                                    <div class="flex items-center justify-between text-sm" data-mock="true">
+                                        <div class="flex items-center space-x-2">
+                                            <div class="w-3 h-3 bg-chart-1 rounded-full"></div>
+                                            <span>Organic Search</span>
+                                        </div>
+                                        <span class="font-medium">45.2%</span>
+                                    </div>
+                                    <div class="flex items-center justify-between text-sm" data-mock="true">
+                                        <div class="flex items-center space-x-2">
+                                            <div class="w-3 h-3 bg-chart-2 rounded-full"></div>
+                                            <span>Direct</span>
+                                        </div>
+                                        <span class="font-medium">28.7%</span>
+                                    </div>
+                                    <div class="flex items-center justify-between text-sm" data-mock="true">
+                                        <div class="flex items-center space-x-2">
+                                            <div class="w-3 h-3 bg-chart-3 rounded-full"></div>
+                                            <span>Social Media</span>
+                                        </div>
+                                        <span class="font-medium">16.8%</span>
+                                    </div>
+                                    <!-- @END_MAP )) -->
+                                </div>
+                            </div>
+                            <!-- @END_COMPONENT: ChartWidget -->
+
+                            <!-- Add Component Area -->
+                            <div class="col-span-12 border-2 border-dashed border-border rounded-lg p-8 text-center hover:border-primary/50 hover:bg-accent/20 transition-all cursor-pointer drag-target" data-event="click:openComponentSelector">
+                                <i class="fas fa-plus text-2xl text-muted-foreground mb-2"></i>
+                                <p class="text-muted-foreground">Drag components here or click to add</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- @END_COMPONENT: DashboardBuilder -->
+
+            <!-- @COMPONENT: ComponentPanel -->
+            <aside class="w-80 bg-card border-l border-border flex flex-col">
+                <!-- Panel Header -->
+                <div class="p-4 border-b border-border">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-semibold">Components</h3>
+                        <button class="p-1.5 hover:bg-accent rounded transition-colors" data-event="click:togglePanel">
+                            <i class="fas fa-times text-sm"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tabs -->
+                <!-- @STATE: activeTab:string = 'components' -->
+                <div class="border-b border-border">
+                    <nav class="flex">
+                        <button class="flex-1 px-4 py-2 text-sm font-medium border-b-2 border-primary text-primary" data-event="click:switchTab" data-tab="components">
+                            Components
+                        </button>
+                        <button class="flex-1 px-4 py-2 text-sm font-medium text-muted-foreground hover:text-foreground border-b-2 border-transparent" data-event="click:switchTab" data-tab="data">
+                            Data Sources
+                        </button>
+                        <button class="flex-1 px-4 py-2 text-sm font-medium text-muted-foreground hover:text-foreground border-b-2 border-transparent" data-event="click:switchTab" data-tab="properties">
+                            Properties
+                        </button>
+                    </nav>
+                </div>
+
+                <!-- Component Library -->
+                <div class="flex-1 p-4 overflow-auto">
+                    <div class="space-y-4">
+                        <div>
+                            <h4 class="text-sm font-medium text-muted-foreground mb-3">Charts</h4>
+                            <div class="grid grid-cols-2 gap-2">
+                                <!-- @MAP: chartTypes.map(chart => ( -->
+                                <div class="p-3 bg-muted rounded-lg cursor-grab hover:bg-accent transition-colors" draggable="true" data-component-type="line-chart" data-event="dragstart:handleDragStart" data-mock="true">
+                                    <div class="w-full h-8 bg-chart-1 rounded mb-2 opacity-60"></div>
+                                    <span class="text-xs font-medium">Line Chart</span>
+                                </div>
+                                <div class="p-3 bg-muted rounded-lg cursor-grab hover:bg-accent transition-colors" draggable="true" data-component-type="bar-chart" data-event="dragstart:handleDragStart" data-mock="true">
+                                    <div class="flex items-end space-x-1 h-8 mb-2">
+                                        <div class="w-2 bg-chart-2 rounded-t opacity-60" style="height: 60%"></div>
+                                        <div class="w-2 bg-chart-2 rounded-t opacity-60" style="height: 100%"></div>
+                                        <div class="w-2 bg-chart-2 rounded-t opacity-60" style="height: 40%"></div>
+                                        <div class="w-2 bg-chart-2 rounded-t opacity-60" style="height: 80%"></div>
+                                    </div>
+                                    <span class="text-xs font-medium">Bar Chart</span>
+                                </div>
+                                <div class="p-3 bg-muted rounded-lg cursor-grab hover:bg-accent transition-colors" draggable="true" data-component-type="pie-chart" data-event="dragstart:handleDragStart" data-mock="true">
+                                    <div class="w-8 h-8 bg-gradient-to-r from-chart-3 to-chart-4 rounded-full mb-2 opacity-60"></div>
+                                    <span class="text-xs font-medium">Pie Chart</span>
+                                </div>
+                                <div class="p-3 bg-muted rounded-lg cursor-grab hover:bg-accent transition-colors" draggable="true" data-component-type="table" data-event="dragstart:handleDragStart" data-mock="true">
+                                    <div class="space-y-1 mb-2">
+                                        <div class="w-full h-1 bg-muted-foreground rounded opacity-40"></div>
+                                        <div class="w-3/4 h-1 bg-muted-foreground rounded opacity-40"></div>
+                                        <div class="w-5/6 h-1 bg-muted-foreground rounded opacity-40"></div>
+                                    </div>
+                                    <span class="text-xs font-medium">Data Table</span>
+                                </div>
+                                <!-- @END_MAP )) -->
+                            </div>
+                        </div>
+
+                        <div>
+                            <h4 class="text-sm font-medium text-muted-foreground mb-3">Widgets</h4>
+                            <div class="grid grid-cols-1 gap-2">
+                                <!-- @MAP: widgetTypes.map(widget => ( -->
+                                <div class="p-3 bg-muted rounded-lg cursor-grab hover:bg-accent transition-colors" draggable="true" data-component-type="kpi-card" data-event="dragstart:handleDragStart" data-mock="true">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="w-8 h-8 bg-primary/20 rounded flex items-center justify-center">
+                                            <i class="fas fa-chart-bar text-primary text-sm"></i>
+                                        </div>
+                                        <div>
+                                            <div class="text-sm font-medium">KPI Card</div>
+                                            <div class="text-xs text-muted-foreground">Display key metrics</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="p-3 bg-muted rounded-lg cursor-grab hover:bg-accent transition-colors" draggable="true" data-component-type="text-widget" data-event="dragstart:handleDragStart" data-mock="true">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="w-8 h-8 bg-secondary/20 rounded flex items-center justify-center">
+                                            <i class="fas fa-align-left text-secondary text-sm"></i>
+                                        </div>
+                                        <div>
+                                            <div class="text-sm font-medium">Text Widget</div>
+                                            <div class="text-xs text-muted-foreground">Add descriptions</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="p-3 bg-muted rounded-lg cursor-grab hover:bg-accent transition-colors" draggable="true" data-component-type="filter-panel" data-event="dragstart:handleDragStart" data-mock="true">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="w-8 h-8 bg-accent/20 rounded flex items-center justify-center">
+                                            <i class="fas fa-filter text-accent-foreground text-sm"></i>
+                                        </div>
+                                        <div>
+                                            <div class="text-sm font-medium">Filter Panel</div>
+                                            <div class="text-xs text-muted-foreground">Interactive filters</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- @END_MAP )) -->
+                            </div>
+                        </div>
+
+                        <!-- Data Source Section -->
+                        <div>
+                            <h4 class="text-sm font-medium text-muted-foreground mb-3">Connected Data</h4>
+                            <div class="space-y-2">
+                                <!-- @MAP: dataSources.map(source => ( -->
+                                <div class="p-3 bg-secondary/20 border border-secondary rounded-lg" data-mock="true">
+                                    <div class="flex items-center justify-between">
+                                        <div class="flex items-center space-x-2">
+                                            <i class="fas fa-database text-chart-2"></i>
+                                            <div>
+                                                <div class="text-sm font-medium" data-bind="dataSource.name">Sales Database</div>
+                                                <div class="text-xs text-muted-foreground" data-bind="dataSource.status">Connected • Live</div>
+                                            </div>
+                                        </div>
+                                        <button class="p-1 hover:bg-accent rounded transition-colors" data-event="click:editDataSource">
+                                            <i class="fas fa-edit text-xs"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="p-3 bg-secondary/20 border border-secondary rounded-lg" data-mock="true">
+                                    <div class="flex items-center justify-between">
+                                        <div class="flex items-center space-x-2">
+                                            <i class="fas fa-file-csv text-chart-3"></i>
+                                            <div>
+                                                <div class="text-sm font-medium" data-bind="dataSource.name">User Analytics.csv</div>
+                                                <div class="text-xs text-muted-foreground" data-bind="dataSource.status">Imported • 12.5k rows</div>
+                                            </div>
+                                        </div>
+                                        <button class="p-1 hover:bg-accent rounded transition-colors" data-event="click:editDataSource">
+                                            <i class="fas fa-edit text-xs"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <!-- @END_MAP )) -->
+                                
+                                <!-- Add Data Source Button -->
+                                <button class="w-full p-3 border-2 border-dashed border-border rounded-lg text-center text-muted-foreground hover:border-primary/50 hover:text-primary transition-colors" data-event="click:addDataSource">
+                                    <i class="fas fa-plus mr-2"></i>
+                                    Add Data Source
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+            <!-- @END_COMPONENT: ComponentPanel -->
+        </main>
+    </div>
+    <!-- @END_COMPONENT: MainLayout -->
+
+    <!-- @COMPONENT: DataSourceModal -->
+    <!-- @STATE: showDataSourceModal:boolean = false -->
+    <div id="dataSourceModal" class="fixed inset-0 bg-background/80 backdrop-blur-sm z-50 hidden" data-implementation="Toggle visibility based on showDataSourceModal state">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="bg-card border border-border rounded-lg shadow-xl w-full max-w-2xl">
+                <div class="p-6 border-b border-border">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-lg font-semibold">Add Data Source</h3>
+                        <button class="p-2 hover:bg-accent rounded transition-colors" data-event="click:closeDataSourceModal">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="p-6">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <!-- CSV Upload -->
+                        <div class="p-4 border border-border rounded-lg hover:border-primary/50 hover:bg-accent/20 transition-all cursor-pointer" data-event="click:selectCSVUpload">
+                            <div class="text-center">
+                                <i class="fas fa-file-csv text-2xl text-chart-3 mb-3"></i>
+                                <h4 class="font-medium mb-2">CSV Upload</h4>
+                                <p class="text-sm text-muted-foreground">Upload CSV files directly</p>
+                            </div>
+                        </div>
+
+                        <!-- API Connection -->
+                        <div class="p-4 border border-border rounded-lg hover:border-primary/50 hover:bg-accent/20 transition-all cursor-pointer" data-event="click:selectAPIConnection">
+                            <div class="text-center">
+                                <i class="fas fa-plug text-2xl text-chart-1 mb-3"></i>
+                                <h4 class="font-medium mb-2">REST API</h4>
+                                <p class="text-sm text-muted-foreground">Connect to JSON APIs</p>
+                            </div>
+                        </div>
+
+                        <!-- Database -->
+                        <div class="p-4 border border-border rounded-lg hover:border-primary/50 hover:bg-accent/20 transition-all cursor-pointer" data-event="click:selectDatabase">
+                            <div class="text-center">
+                                <i class="fas fa-database text-2xl text-chart-2 mb-3"></i>
+                                <h4 class="font-medium mb-2">Database</h4>
+                                <p class="text-sm text-muted-foreground">SQL & NoSQL databases</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CSV Upload Form (Example) -->
+                    <div class="mt-6 p-4 bg-muted/30 border border-border rounded-lg">
+                        <h4 class="font-medium mb-3">Upload CSV File</h4>
+                        <div class="space-y-4">
+                            <div class="border-2 border-dashed border-border rounded-lg p-8 text-center hover:border-primary/50 transition-colors cursor-pointer" data-event="click:openFileDialog">
+                                <i class="fas fa-cloud-upload-alt text-2xl text-muted-foreground mb-2"></i>
+                                <p class="text-sm text-muted-foreground">Drop your CSV file here or click to browse</p>
+                                <input type="file" accept=".csv" class="hidden" data-implementation="File upload handling required">
+                            </div>
+                            <div class="flex justify-end space-x-2">
+                                <button class="px-4 py-2 text-sm bg-secondary text-secondary-foreground rounded-md hover:bg-secondary/80 transition-colors" data-event="click:cancelUpload">
+                                    Cancel
+                                </button>
+                                <button class="px-4 py-2 text-sm bg-primary text-primary-foreground rounded-md hover:bg-primary/90 transition-colors" data-event="click:uploadFile">
+                                    Upload & Connect
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: DataSourceModal -->
+
+    <!-- @COMPONENT: ExportModal -->
+    <!-- @STATE: showExportModal:boolean = false -->
+    <div id="exportModal" class="fixed inset-0 bg-background/80 backdrop-blur-sm z-50 hidden" data-implementation="Toggle visibility based on showExportModal state">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="bg-card border border-border rounded-lg shadow-xl w-full max-w-md">
+                <div class="p-6 border-b border-border">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-lg font-semibold">Export Dashboard</h3>
+                        <button class="p-2 hover:bg-accent rounded transition-colors" data-event="click:closeExportModal">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="p-6 space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Export Format</label>
+                        <select class="w-full p-2 bg-input border border-border rounded-md text-sm" data-bind="exportFormat" data-implementation="Handle format selection">
+                            <option value="pdf" data-mock="true">PDF Report</option>
+                            <option value="csv" data-mock="true">CSV Data</option>
+                            <option value="json" data-mock="true">JSON Export</option>
+                            <option value="png" data-mock="true">PNG Image</option>
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Date Range</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <input type="date" class="p-2 bg-input border border-border rounded-md text-sm" data-bind="exportDateFrom" data-mock="true">
+                            <input type="date" class="p-2 bg-input border border-border rounded-md text-sm" data-bind="exportDateTo" data-mock="true">
+                        </div>
+                    </div>
+
+                    <div class="flex items-center space-x-2">
+                        <input type="checkbox" id="includeData" class="rounded border-border" data-bind="includeRawData" data-mock="true">
+                        <label for="includeData" class="text-sm">Include raw data</label>
+                    </div>
+
+                    <div class="flex justify-end space-x-2 pt-4">
+                        <button class="px-4 py-2 text-sm bg-secondary text-secondary-foreground rounded-md hover:bg-secondary/80 transition-colors" data-event="click:cancelExport">
+                            Cancel
+                        </button>
+                        <button class="px-4 py-2 text-sm bg-primary text-primary-foreground rounded-md hover:bg-primary/90 transition-colors" data-event="click:startExport">
+                            <i class="fas fa-download mr-2"></i>
+                            Export
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: ExportModal -->
+
+    <!-- @COMPONENT: ShareModal -->
+    <!-- @STATE: showShareModal:boolean = false -->
+    <div id="shareModal" class="fixed inset-0 bg-background/80 backdrop-blur-sm z-50 hidden" data-implementation="Toggle visibility based on showShareModal state">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="bg-card border border-border rounded-lg shadow-xl w-full max-w-lg">
+                <div class="p-6 border-b border-border">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-lg font-semibold">Share Dashboard</h3>
+                        <button class="p-2 hover:bg-accent rounded transition-colors" data-event="click:closeShareModal">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="p-6 space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Public Link</label>
+                        <div class="flex space-x-2">
+                            <input type="text" value="https://dataflow.dev/dash/abc123" class="flex-1 p-2 bg-input border border-border rounded-md text-sm" readonly data-bind="dashboard.shareUrl" data-mock="true">
+                            <button class="px-3 py-2 bg-secondary text-secondary-foreground rounded-md hover:bg-secondary/80 transition-colors" data-event="click:copyShareLink">
+                                <i class="fas fa-copy"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Access Level</label>
+                        <select class="w-full p-2 bg-input border border-border rounded-md text-sm" data-bind="shareAccessLevel" data-implementation="Handle access level changes">
+                            <option value="view" data-mock="true">View Only</option>
+                            <option value="comment" data-mock="true">View & Comment</option>
+                            <option value="edit" data-mock="true">Full Edit Access</option>
+                        </select>
+                    </div>
+
+                    <div class="flex items-center space-x-2">
+                        <input type="checkbox" id="requireAuth" class="rounded border-border" data-bind="requireAuthentication" data-mock="true">
+                        <label for="requireAuth" class="text-sm">Require authentication</label>
+                    </div>
+
+                    <div class="flex items-center space-x-2">
+                        <input type="checkbox" id="allowDownload" class="rounded border-border" data-bind="allowDownload" data-mock="true" checked>
+                        <label for="allowDownload" class="text-sm">Allow downloads</label>
+                    </div>
+
+                    <div class="flex justify-end space-x-2 pt-4">
+                        <button class="px-4 py-2 text-sm bg-secondary text-secondary-foreground rounded-md hover:bg-secondary/80 transition-colors" data-event="click:revokeShare">
+                            Revoke Access
+                        </button>
+                        <button class="px-4 py-2 text-sm bg-primary text-primary-foreground rounded-md hover:bg-primary/90 transition-colors" data-event="click:updateShareSettings">
+                            Update Sharing
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: ShareModal -->
+
+    <!-- Top Navigation with Dashboard Tabs -->
+    <div class="fixed top-0 left-16 lg:left-64 right-0 h-12 bg-card border-b border-border flex items-center px-4 z-40 glass-effect">
+        <div class="flex items-center space-x-1 flex-1 overflow-x-auto">
+            <!-- @MAP: openDashboards.map(dashboard => ( -->
+            <div class="flex items-center bg-primary/10 text-primary rounded-md px-3 py-1.5 text-sm whitespace-nowrap" data-mock="true">
+                <span data-bind="dashboard.name">Sales Analytics</span>
+                <button class="ml-2 hover:bg-primary/20 rounded p-0.5" data-event="click:closeDashboard">
+                    <i class="fas fa-times text-xs"></i>
+                </button>
+            </div>
+            <div class="flex items-center bg-muted text-muted-foreground rounded-md px-3 py-1.5 text-sm hover:bg-accent hover:text-accent-foreground transition-colors cursor-pointer whitespace-nowrap" data-mock="true" data-event="click:switchDashboard">
+                <span data-bind="dashboard.name">User Metrics</span>
+                <button class="ml-2 hover:bg-accent rounded p-0.5" data-event="click:closeDashboard">
+                    <i class="fas fa-times text-xs"></i>
+                </button>
+            </div>
+            <!-- @END_MAP )) -->
+            <button class="flex items-center space-x-2 px-3 py-1.5 text-sm text-muted-foreground hover:text-foreground border border-dashed border-border rounded-md hover:border-primary/50 transition-colors" data-event="click:createNewDashboard">
+                <i class="fas fa-plus text-xs"></i>
+                <span class="hidden sm:inline">New Dashboard</span>
+            </button>
+        </div>
+        
+        <!-- Real-time Status -->
+        <div class="flex items-center space-x-2 ml-4">
+            <div class="flex items-center space-x-1 text-xs">
+                <div class="w-2 h-2 bg-chart-2 rounded-full animate-pulse"></div>
+                <span class="text-muted-foreground">Live</span>
+            </div>
+            <span class="text-xs text-muted-foreground" data-bind="lastUpdated" data-mock="true">Updated 2s ago</span>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <!-- @STATE: isLoading:boolean = false -->
+    <div id="loadingOverlay" class="fixed inset-0 bg-background/60 backdrop-blur-sm z-50 hidden flex items-center justify-center" data-implementation="Show when processing data or loading charts">
+        <div class="bg-card border border-border rounded-lg p-6 flex items-center space-x-3">
+            <div class="animate-spin">
+                <i class="fas fa-spinner text-xl text-primary"></i>
+            </div>
+            <div>
+                <p class="font-medium">Processing Data</p>
+                <p class="text-sm text-muted-foreground" data-bind="loadingMessage" data-mock="true">Generating charts...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <!-- @COMPONENT: ToastContainer -->
+    <div id="toastContainer" class="fixed top-4 right-4 z-50 space-y-2" data-implementation="Display success/error notifications">
+        <!-- @MAP: notifications.map(notification => ( -->
+        <div class="bg-card border border-border rounded-lg p-4 shadow-lg max-w-sm hidden" data-toast-type="success" data-mock="true">
+            <div class="flex items-center space-x-3">
+                <i class="fas fa-check-circle text-chart-2"></i>
+                <div>
+                    <p class="font-medium text-sm" data-bind="notification.title">Dashboard Published</p>
+                    <p class="text-xs text-muted-foreground" data-bind="notification.message">Your dashboard is now live and accessible via public link.</p>
+                </div>
+                <button class="text-muted-foreground hover:text-foreground" data-event="click:dismissNotification">
+                    <i class="fas fa-times text-xs"></i>
+                </button>
+            </div>
+        </div>
+        <!-- @END_MAP )) -->
+    </div>
+    <!-- @END_COMPONENT: ToastContainer -->
+
+    <script>
+        // TODO: Implement drag-and-drop functionality for dashboard builder
+        // TODO: Implement data source connection and validation
+        // TODO: Implement chart generation with Chart.js or D3.js
+        // TODO: Implement real-time data refresh capabilities
+        // TODO: Implement export functionality for PDF, CSV, JSON
+        // TODO: Implement dashboard sharing and access control
+
+        (function() {
+            // Modal toggle functionality
+            function toggleModal(modalId, show = null) {
+                const modal = document.getElementById(modalId);
+                if (modal) {
+                    if (show === null) {
+                        modal.classList.toggle('hidden');
+                    } else {
+                        modal.classList.toggle('hidden', !show);
+                    }
+                }
+            }
+
+            // Simulate real-time data updates
+            function updateLastUpdated() {
+                const elements = document.querySelectorAll('[data-bind="lastUpdated"]');
+                const now = new Date();
+                const timeAgo = Math.floor((now - new Date(now.getTime() - 2000)) / 1000);
+                elements.forEach(el => {
+                    el.textContent = `Updated ${timeAgo}s ago`;
+                });
+            }
+
+            // Update timestamp every 5 seconds
+            setInterval(updateLastUpdated, 5000);
+
+            // Initialize tooltips and interactions
+            document.addEventListener('DOMContentLoaded', function() {
+                // Add click handlers for modal triggers
+                document.addEventListener('click', function(e) {
+                    if (e.target.closest('[data-event*="addDataSource"]')) {
+                        toggleModal('dataSourceModal', true);
+                    }
+                    if (e.target.closest('[data-event*="openExportMenu"]')) {
+                        toggleModal('exportModal', true);
+                    }
+                    if (e.target.closest('[data-event*="close"]') && e.target.closest('[data-event*="Modal"]')) {
+                        const modal = e.target.closest('.fixed');
+                        if (modal) modal.classList.add('hidden');
+                    }
+                });
+
+                // Simulate drag and drop visual feedback
+                document.addEventListener('dragstart', function(e) {
+                    if (e.target.closest('[draggable="true"]')) {
+                        e.target.style.opacity = '0.5';
+                    }
+                });
+
+                document.addEventListener('dragend', function(e) {
+                    if (e.target.closest('[draggable="true"]')) {
+                        e.target.style.opacity = '1';
+                    }
+                });
+            });
+        })();
+    </script>
+</body>
+</html>

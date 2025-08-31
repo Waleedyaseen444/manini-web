@@ -1,0 +1,680 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DataFlow - Developer Dashboard & Reporting Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                borderRadius: {
+                    lg: "var(--radius)",
+                    md: "calc(var(--radius) - 2px)",
+                    sm: "calc(var(--radius) - 4px)",
+                },
+                colors: {
+                    background: "var(--background)",
+                    foreground: "var(--foreground)",
+                    card: {
+                        DEFAULT: "var(--card)",
+                        foreground: "var(--card-foreground)",
+                    },
+                    primary: {
+                        DEFAULT: "var(--primary)",
+                        foreground: "var(--primary-foreground)",
+                    },
+                    secondary: {
+                        DEFAULT: "var(--secondary)",
+                        foreground: "var(--secondary-foreground)",
+                    },
+                    muted: {
+                        DEFAULT: "var(--muted)",
+                        foreground: "var(--muted-foreground)",
+                    },
+                    accent: {
+                        DEFAULT: "var(--accent)",
+                        foreground: "var(--accent-foreground)",
+                    },
+                    border: "var(--border)",
+                    input: "var(--input)",
+                    ring: "var(--ring)",
+                },
+                fontFamily: {
+                    sans: ["Inter", "system-ui", "sans-serif"],
+                }
+            },
+        }
+    };
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --background: hsl(210 40% 98%);
+            --foreground: hsl(222.2 84% 4.9%);
+            --card: hsl(0 0% 100%);
+            --card-foreground: hsl(222.2 84% 4.9%);
+            --primary: hsl(221.2 83.2% 53.3%);
+            --primary-foreground: hsl(210 40% 98%);
+            --secondary: hsl(210 40% 96%);
+            --secondary-foreground: hsl(222.2 47.4% 11.2%);
+            --muted: hsl(210 40% 96%);
+            --muted-foreground: hsl(215.4 16.3% 46.9%);
+            --accent: hsl(210 40% 96%);
+            --accent-foreground: hsl(222.2 47.4% 11.2%);
+            --border: hsl(214.3 31.8% 91.4%);
+            --input: hsl(214.3 31.8% 91.4%);
+            --ring: hsl(221.2 83.2% 53.3%);
+            --radius: 0.75rem;
+        }
+
+        .gradient-bg {
+            background: linear-gradient(135deg, hsl(221.2 83.2% 53.3%) 0%, hsl(262.1 83.3% 57.8%) 100%);
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+
+        .sidebar-transition {
+            transition: all 0.3s ease-in-out;
+        }
+
+        .card-hover {
+            transition: all 0.2s ease-in-out;
+        }
+
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        .code-block {
+            background: hsl(220 13% 18%);
+            border-radius: 0.5rem;
+            padding: 1rem;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+        }
+
+        .pulse-animation {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: .5;
+            }
+        }
+    </style>
+</head>
+<body class="bg-background font-sans">
+    <!-- Navigation Header -->
+    <nav class="bg-card border-b border-border px-6 py-4">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-4">
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 gradient-bg rounded-lg flex items-center justify-center">
+                        <span class="text-primary-foreground font-bold text-sm">DF</span>
+                    </div>
+                    <span class="text-xl font-semibold text-foreground">DataFlow</span>
+                </div>
+                <span class="text-muted-foreground">|</span>
+                <span class="text-sm text-muted-foreground">Developer Dashboard Platform</span>
+            </div>
+            <div class="flex items-center space-x-4">
+                <button class="text-muted-foreground hover:text-foreground transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-5 5-5-5h5z"></path>
+                    </svg>
+                </button>
+                <button class="text-muted-foreground hover:text-foreground transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-5 5-5-5h5z"></path>
+                    </svg>
+                </button>
+                <div class="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
+                    <span class="text-primary-foreground text-sm font-medium">JD</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="flex">
+        <!-- Sidebar -->
+        <aside class="w-64 bg-card border-r border-border h-screen sidebar-transition">
+            <div class="p-6">
+                <div class="space-y-6">
+                    <!-- Dashboard Section -->
+                    <div>
+                        <h3 class="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">Dashboard</h3>
+                        <nav class="space-y-1">
+                            <a href="#" class="flex items-center px-3 py-2 text-sm font-medium text-primary bg-secondary rounded-md">
+                                <svg class="w-4 h-4 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                                </svg>
+                                Overview
+                            </a>
+                            <a href="#" class="flex items-center px-3 py-2 text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-secondary rounded-md transition-colors">
+                                <svg class="w-4 h-4 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                                </svg>
+                                Query Builder
+                            </a>
+                            <a href="#" class="flex items-center px-3 py-2 text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-secondary rounded-md transition-colors">
+                                <svg class="w-4 h-4 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2h2a2 2 0 002-2z"></path>
+                                </svg>
+                                Reports
+                            </a>
+                        </nav>
+                    </div>
+
+                    <!-- Data Sources Section -->
+                    <div>
+                        <h3 class="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">Data Sources</h3>
+                        <nav class="space-y-1">
+                            <a href="#" class="flex items-center px-3 py-2 text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-secondary rounded-md transition-colors">
+                                <svg class="w-4 h-4 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4"></path>
+                                </svg>
+                                Databases
+                            </a>
+                            <a href="#" class="flex items-center px-3 py-2 text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-secondary rounded-md transition-colors">
+                                <svg class="w-4 h-4 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                </svg>
+                                APIs
+                            </a>
+                            <a href="#" class="flex items-center px-3 py-2 text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-secondary rounded-md transition-colors">
+                                <svg class="w-4 h-4 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                </svg>
+                                Files
+                            </a>
+                        </nav>
+                    </div>
+
+                    <!-- Integration Section -->
+                    <div>
+                        <h3 class="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">Integration</h3>
+                        <nav class="space-y-1">
+                            <a href="#" class="flex items-center px-3 py-2 text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-secondary rounded-md transition-colors">
+                                <svg class="w-4 h-4 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path>
+                                </svg>
+                                API Docs
+                            </a>
+                            <a href="#" class="flex items-center px-3 py-2 text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-secondary rounded-md transition-colors">
+                                <svg class="w-4 h-4 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 100 4m0-4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 100 4m0-4v2m0-6V4"></path>
+                                </svg>
+                                Webhooks
+                            </a>
+                            <a href="#" class="flex items-center px-3 py-2 text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-secondary rounded-md transition-colors">
+                                <svg class="w-4 h-4 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path>
+                                </svg>
+                                Embed Code
+                            </a>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 overflow-auto">
+            <!-- Hero Section -->
+            <div class="gradient-bg px-8 py-12">
+                <div class="max-w-6xl">
+                    <h1 class="text-4xl font-bold text-white mb-4">Build Custom Dashboards & Reports</h1>
+                    <p class="text-xl text-blue-100 mb-8 max-w-2xl">Empower your technical teams to integrate with their data sources and create powerful visualizations in minutes, not weeks.</p>
+                    
+                    <div class="flex space-x-4 mb-8">
+                        <button class="bg-white text-primary px-6 py-3 rounded-lg font-semibold hover:bg-gray-50 transition-colors">
+                            Start Building
+                        </button>
+                        <button class="border border-white/30 text-white px-6 py-3 rounded-lg font-semibold hover:bg-white/10 transition-colors">
+                            View Documentation
+                        </button>
+                    </div>
+
+                    <!-- Floating Cards Animation -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-12">
+                        <div class="bg-white/10 backdrop-blur-sm rounded-xl p-4 card-hover">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
+                                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <div class="text-white font-semibold">Real-time Processing</div>
+                                    <div class="text-blue-100 text-sm">Live data updates</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-white/10 backdrop-blur-sm rounded-xl p-4 card-hover">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
+                                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <div class="text-white font-semibold">Custom Visualizations</div>
+                                    <div class="text-blue-100 text-sm">Drag & drop builder</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-white/10 backdrop-blur-sm rounded-xl p-4 card-hover">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
+                                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <div class="text-white font-semibold">API Integration</div>
+                                    <div class="text-blue-100 text-sm">RESTful APIs</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dashboard Overview -->
+            <div class="p-8">
+                <!-- Stats Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                    <div class="bg-card border border-border rounded-xl p-6 card-hover">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-muted-foreground text-sm">Active Dashboards</p>
+                                <p class="text-2xl font-bold text-foreground">24</p>
+                            </div>
+                            <div class="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center">
+                                <svg class="w-6 h-6 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="mt-4 flex items-center">
+                            <span class="text-green-600 text-sm font-medium">+12%</span>
+                            <span class="text-muted-foreground text-sm ml-1">from last month</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-card border border-border rounded-xl p-6 card-hover">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-muted-foreground text-sm">Data Sources</p>
+                                <p class="text-2xl font-bold text-foreground">8</p>
+                            </div>
+                            <div class="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center">
+                                <svg class="w-6 h-6 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4"></path>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="mt-4 flex items-center">
+                            <span class="text-green-600 text-sm font-medium">+2</span>
+                            <span class="text-muted-foreground text-sm ml-1">new connections</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-card border border-border rounded-xl p-6 card-hover">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-muted-foreground text-sm">API Requests</p>
+                                <p class="text-2xl font-bold text-foreground">1.2M</p>
+                            </div>
+                            <div class="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center">
+                                <svg class="w-6 h-6 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="mt-4 flex items-center">
+                            <span class="text-green-600 text-sm font-medium">+8%</span>
+                            <span class="text-muted-foreground text-sm ml-1">this week</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-card border border-border rounded-xl p-6 card-hover">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-muted-foreground text-sm">Uptime</p>
+                                <p class="text-2xl font-bold text-foreground">99.9%</p>
+                            </div>
+                            <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                                <div class="w-3 h-3 bg-green-500 rounded-full pulse-animation"></div>
+                            </div>
+                        </div>
+                        <div class="mt-4 flex items-center">
+                            <span class="text-green-600 text-sm font-medium">Operational</span>
+                            <span class="text-muted-foreground text-sm ml-1">all systems</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chart Section -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                    <!-- Analytics Chart -->
+                    <div class="bg-card border border-border rounded-xl p-6">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-lg font-semibold text-foreground">API Usage Analytics</h3>
+                            <select class="text-sm border border-border rounded-md px-3 py-1">
+                                <option>Last 7 days</option>
+                                <option>Last 30 days</option>
+                                <option>Last 90 days</option>
+                            </select>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="analyticsChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Data Sources -->
+                    <div class="bg-card border border-border rounded-xl p-6">
+                        <h3 class="text-lg font-semibold text-foreground mb-6">Connected Data Sources</h3>
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between p-4 bg-secondary rounded-lg">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-10 h-10 bg-blue-500 rounded-lg flex items-center justify-center">
+                                        <span class="text-white font-bold text-sm">PG</span>
+                                    </div>
+                                    <div>
+                                        <div class="font-medium text-foreground">PostgreSQL</div>
+                                        <div class="text-sm text-muted-foreground">Production Database</div>
+                                    </div>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <div class="w-2 h-2 bg-green-500 rounded-full"></div>
+                                    <span class="text-sm text-muted-foreground">Connected</span>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center justify-between p-4 bg-secondary rounded-lg">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-10 h-10 bg-orange-500 rounded-lg flex items-center justify-center">
+                                        <span class="text-white font-bold text-sm">ES</span>
+                                    </div>
+                                    <div>
+                                        <div class="font-medium text-foreground">Elasticsearch</div>
+                                        <div class="text-sm text-muted-foreground">Search Analytics</div>
+                                    </div>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <div class="w-2 h-2 bg-green-500 rounded-full"></div>
+                                    <span class="text-sm text-muted-foreground">Connected</span>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center justify-between p-4 bg-secondary rounded-lg">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-10 h-10 bg-red-500 rounded-lg flex items-center justify-center">
+                                        <span class="text-white font-bold text-sm">RD</span>
+                                    </div>
+                                    <div>
+                                        <div class="font-medium text-foreground">Redis</div>
+                                        <div class="text-sm text-muted-foreground">Cache Layer</div>
+                                    </div>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <div class="w-2 h-2 bg-yellow-500 rounded-full"></div>
+                                    <span class="text-sm text-muted-foreground">Syncing</span>
+                                </div>
+                            </div>
+
+                            <button class="w-full p-4 border-2 border-dashed border-border rounded-lg hover:border-primary hover:bg-primary/5 transition-colors">
+                                <div class="flex items-center justify-center space-x-2 text-muted-foreground hover:text-primary">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                                    </svg>
+                                    <span>Add Data Source</span>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dashboard Builder Section -->
+                <div class="bg-card border border-border rounded-xl p-6 mb-8">
+                    <div class="flex items-center justify-between mb-6">
+                        <h3 class="text-lg font-semibold text-foreground">Dashboard Builder</h3>
+                        <button class="bg-primary text-primary-foreground px-4 py-2 rounded-lg font-medium hover:bg-primary/90 transition-colors">
+                            Create New Dashboard
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <!-- Dashboard Templates -->
+                        <div class="border border-border rounded-lg p-4 card-hover cursor-pointer" data-mock="true">
+                            <!-- Dashboard template for user analytics -->
+                            <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=800&h=600" alt="Analytics dashboard template preview" class="w-full h-32 object-cover rounded-md mb-3" />
+                            <h4 class="font-medium text-foreground mb-2">User Analytics</h4>
+                            <p class="text-sm text-muted-foreground mb-3">Track user behavior, engagement metrics, and conversion funnels.</p>
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs bg-primary/10 text-primary px-2 py-1 rounded">Template</span>
+                                <span class="text-xs text-muted-foreground">5 components</span>
+                            </div>
+                        </div>
+
+                        <div class="border border-border rounded-lg p-4 card-hover cursor-pointer" data-mock="true">
+                            <!-- Dashboard template for financial data -->
+                            <img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=800&h=600" alt="Financial dashboard template with charts and graphs" class="w-full h-32 object-cover rounded-md mb-3" />
+                            <h4 class="font-medium text-foreground mb-2">Financial Overview</h4>
+                            <p class="text-sm text-muted-foreground mb-3">Monitor revenue, expenses, and key financial metrics.</p>
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs bg-primary/10 text-primary px-2 py-1 rounded">Template</span>
+                                <span class="text-xs text-muted-foreground">8 components</span>
+                            </div>
+                        </div>
+
+                        <div class="border border-border rounded-lg p-4 card-hover cursor-pointer" data-mock="true">
+                            <!-- Dashboard template for system monitoring -->
+                            <img src="https://images.unsplash.com/photo-1518186285589-2f7649de83e0?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=800&h=600" alt="System monitoring dashboard with server metrics" class="w-full h-32 object-cover rounded-md mb-3" />
+                            <h4 class="font-medium text-foreground mb-2">System Monitoring</h4>
+                            <p class="text-sm text-muted-foreground mb-3">Track server performance, uptime, and system health.</p>
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs bg-primary/10 text-primary px-2 py-1 rounded">Template</span>
+                                <span class="text-xs text-muted-foreground">6 components</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- API Integration Section -->
+                <div class="bg-card border border-border rounded-xl p-6 mb-8">
+                    <h3 class="text-lg font-semibold text-foreground mb-6">API Integration</h3>
+                    
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        <!-- Code Example -->
+                        <div>
+                            <h4 class="font-medium text-foreground mb-4">Quick Start Example</h4>
+                            <div class="code-block text-green-400 text-sm overflow-x-auto">
+                                <pre><code>// Initialize DataFlow Client
+const dataflow = new DataFlowClient({
+  apiKey: 'your-api-key',
+  baseURL: 'https://api.dataflow.dev'
+});
+
+// Create a new dashboard
+const dashboard = await dataflow.dashboards.create({
+  name: 'Sales Analytics',
+  layout: 'grid',
+  components: [
+    {
+      type: 'chart',
+      dataSource: 'postgres-prod',
+      query: 'SELECT * FROM sales_data'
+    }
+  ]
+});
+
+// Embed dashboard
+dataflow.embed(dashboard.id, '#dashboard-container');</code></pre>
+                            </div>
+                        </div>
+
+                        <!-- API Features -->
+                        <div>
+                            <h4 class="font-medium text-foreground mb-4">Key Features</h4>
+                            <div class="space-y-3">
+                                <div class="flex items-start space-x-3">
+                                    <div class="w-5 h-5 bg-green-100 rounded-full flex items-center justify-center mt-0.5">
+                                        <svg class="w-3 h-3 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <div class="font-medium text-foreground text-sm">RESTful APIs</div>
+                                        <div class="text-muted-foreground text-sm">Complete CRUD operations for dashboards and reports</div>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-start space-x-3">
+                                    <div class="w-5 h-5 bg-green-100 rounded-full flex items-center justify-center mt-0.5">
+                                        <svg class="w-3 h-3 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <div class="font-medium text-foreground text-sm">Real-time Webhooks</div>
+                                        <div class="text-muted-foreground text-sm">Get notified of data changes and dashboard events</div>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-start space-x-3">
+                                    <div class="w-5 h-5 bg-green-100 rounded-full flex items-center justify-center mt-0.5">
+                                        <svg class="w-3 h-3 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <div class="font-medium text-foreground text-sm">JavaScript SDK</div>
+                                        <div class="text-muted-foreground text-sm">Easy integration with your existing applications</div>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-start space-x-3">
+                                    <div class="w-5 h-5 bg-green-100 rounded-full flex items-center justify-center mt-0.5">
+                                        <svg class="w-3 h-3 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <div class="font-medium text-foreground text-sm">Authentication</div>
+                                        <div class="text-muted-foreground text-sm">API keys, OAuth 2.0, and JWT support</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="bg-card border border-border rounded-xl p-6">
+                    <h3 class="text-lg font-semibold text-foreground mb-6">Recent Activity</h3>
+                    
+                    <div class="space-y-4">
+                        <div class="flex items-center space-x-4 p-4 bg-secondary rounded-lg" data-mock="true">
+                            <div class="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center">
+                                <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                                </svg>
+                            </div>
+                            <div class="flex-1">
+                                <div class="font-medium text-foreground">New dashboard created</div>
+                                <div class="text-sm text-muted-foreground">"Sales Performance Q4" dashboard was created by <span data-bind="user.name">John Doe</span></div>
+                            </div>
+                            <div class="text-sm text-muted-foreground">2 minutes ago</div>
+                        </div>
+
+                        <div class="flex items-center space-x-4 p-4 bg-secondary rounded-lg" data-mock="true">
+                            <div class="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center">
+                                <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7"></path>
+                                </svg>
+                            </div>
+                            <div class="flex-1">
+                                <div class="font-medium text-foreground">Data source connected</div>
+                                <div class="text-sm text-muted-foreground">MongoDB Atlas database was successfully connected</div>
+                            </div>
+                            <div class="text-sm text-muted-foreground">15 minutes ago</div>
+                        </div>
+
+                        <div class="flex items-center space-x-4 p-4 bg-secondary rounded-lg" data-mock="true">
+                            <div class="w-8 h-8 bg-purple-500 rounded-full flex items-center justify-center">
+                                <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2h2a2 2 0 002-2z"></path>
+                                </svg>
+                            </div>
+                            <div class="flex-1">
+                                <div class="font-medium text-foreground">Report generated</div>
+                                <div class="text-sm text-muted-foreground">Monthly user engagement report is ready for download</div>
+                            </div>
+                            <div class="text-sm text-muted-foreground">1 hour ago</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+    // TODO: Implement real chart functionality with actual data
+    (function() {
+        // Initialize Analytics Chart
+        const ctx = document.getElementById('analyticsChart');
+        if (ctx) {
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                    datasets: [{
+                        label: 'API Requests',
+                        data: [12000, 19000, 15000, 25000, 22000, 30000, 28000],
+                        borderColor: 'hsl(221.2 83.2% 53.3%)',
+                        backgroundColor: 'hsla(221.2 83.2% 53.3% / 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'hsl(214.3 31.8% 91.4%)'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+        }
+    })();
+    </script>
+</body>
+</html>
